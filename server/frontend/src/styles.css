@@ -67,7 +67,10 @@ footer { padding: 24px 40px; display: flex; justify-content: space-between; gap:
 .dashboard-topbar .campaign-picker { margin-left: auto; }
 .campaign-picker { display: flex; align-items: center; gap: 12px; position: relative; }
 .campaign-picker label { margin: 0; color: var(--muted); }
-.campaign-picker select { width: 244px; height: 36px; padding: 0 12px; font: inherit; font-size: 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.campaign-picker select { width: 260px; height: 40px; padding: 0 38px 0 14px; font: inherit; font-size: 14px; line-height: 1.2; border-radius: 6px; border: 1px solid var(--border); background-color: var(--surface); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5adaa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; color: var(--text); text-overflow: ellipsis; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.campaign-picker select:hover:not(:disabled) { border-color: #747e7b; }
+.campaign-picker select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.campaign-picker select option { background: var(--surface); color: var(--text); }
 .campaign-picker select:disabled { color: var(--muted); cursor: default; opacity: 1; }
 .campaign-create { height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 13px; }
 .campaign-create:hover { background: var(--raised); }
@@ -114,6 +117,11 @@ footer { padding: 24px 40px; display: flex; justify-content: space-between; gap:
 .users-table th:nth-child(6), .users-table td:nth-child(6) { width: 210px; }
 .admin-cell { color: var(--muted); font-size: 16px; font-weight: 600; }
 .admin-cell.is-admin { color: var(--accent); }
+.users-table th:last-child, .users-table td:last-child { width: 108px; padding-left: 12px; text-align: right; }
+.user-actions { text-align: right; }
+.client-delete { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 5px; background: transparent; color: var(--error); }
+.client-delete:hover { background: var(--raised); }
+.client-delete svg { width: 16px; height: 16px; }
 .country-cell { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .country-flag { --CountryFlagIcon-height: 14px; flex: none; border-radius: 2px; outline: 1px solid #ffffff14; }
 .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px !important; }

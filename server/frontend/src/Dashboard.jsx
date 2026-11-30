@@ -117,6 +117,7 @@ function UsersPanel({ onSelectClient, selectedClientId }) {
   const { lastAgent } = useAgentSocket();
   const [clients, setClients] = useState([]);
   const [status, setStatus] = useState('idle');
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [requestedCampaignId, setRequestedCampaignId] = useState('');
   const [attempt, setAttempt] = useState(0);
   const handledAgentRef = useRef(null);
@@ -165,7 +166,7 @@ function UsersPanel({ onSelectClient, selectedClientId }) {
       {displayStatus === 'error' && <p className="panel-empty">Could not load clients. <button className="text-action" type="button" onClick={() => setAttempt(n => n + 1)}>Retry</button></p>}
       {displayStatus === 'ready' && clients.length === 0 && <p className="panel-empty">No clients in this campaign yet.</p>}
       {displayStatus === 'ready' && clients.length > 0 && <div className="users-table-wrap"><table className="users-table">
-        <thead><tr><th>Codename</th><th>Username</th><th>Hostname</th><th>Domain</th><th>IsAdmin</th><th>Country</th></tr></thead>
+        <thead><tr><th>Codename</th><th>Username</th><th>Hostname</th><th>Domain</th><th>IsAdmin</th><th>Country</th><th><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>{clients.map((client, index) => <tr key={`${client.client_id}-${index}`} className="user-row" data-selected={client.client_id === selectedClientId} tabIndex={0} title="Double-click to open command panel" onDoubleClick={() => onSelectClient(client)} onKeyDown={event => { if (event.key === 'Enter') onSelectClient(client); }}>
           <td className="user-name">{client.name || '—'}</td>
           <td>{client.username || '—'}</td>
@@ -173,10 +174,54 @@ function UsersPanel({ onSelectClient, selectedClientId }) {
           <td>{client.domain || '—'}</td>
           <td className={`admin-cell${client.is_admin ? ' is-admin' : ''}`} aria-label={client.is_admin ? 'Administrator' : 'Not administrator'}>{client.is_admin ? '✓' : '✕'}</td>
           <td><CountryCell code={client.country} /></td>
+          <td className="user-actions"><button className="client-delete" type="button" aria-label={`Delete client ${client.name || client.client_id}`} title="Delete client" onClick={event => { event.stopPropagation(); setDeleteTarget({ client, campaignId: currentCampaignId }); }} onDoubleClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16m-10 0V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M10 11v6m4-6v6" /></svg></button></td>
         </tr>)}</tbody>
       </table></div>}
     </div>
+    {deleteTarget && <DeleteClientDialog client={deleteTarget.client} campaignId={deleteTarget.campaignId} onClose={() => setDeleteTarget(null)} onDeleted={() => { setDeleteTarget(null); setAttempt(n => n + 1); }} />}
   </section>;
+}
+
+function DeleteClientDialog({ client, campaignId, onClose, onDeleted }) {
+  const dialogRef = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); };
+  }, []);
+
+  async function exit(method) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await authFetch('/rest/clients/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_id: client.client_id, campaign_id: campaignId, exit_method: method }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error('Could not delete client. Please try again.');
+      onDeleted();
+    } catch (cause) {
+      setError(cause instanceof Error && cause.message.startsWith('Could not') ? cause.message : 'Could not delete client. Please try again.');
+      setBusy(false);
+    }
+  }
+
+  return <dialog ref={dialogRef} className="campaign-delete-dialog" aria-labelledby="delete-client-title" aria-describedby="delete-client-warning" onCancel={event => { if (busy) event.preventDefault(); else onClose(); }}>
+    <h2 id="delete-client-title">Delete Client</h2>
+    <p id="delete-client-warning">Choose Exit method for {client.name || client.hostname || `client ${client.client_id}`}.</p>
+    {error && <p className="delete-error" role="alert">{error}</p>}
+    <div className="dialog-actions">
+      <button type="button" autoFocus disabled={busy} onClick={onClose}>Cancel</button>
+      <button className="delete-confirm" type="button" disabled={busy} onClick={() => exit('process')}>{busy ? 'Deleting…' : 'Process'}</button>
+      <button className="delete-confirm" type="button" disabled={busy} onClick={() => exit('thread')}>{busy ? 'Deleting…' : 'Thread'}</button>
+    </div>
+  </dialog>;
 }
 
 function newEntryId() {

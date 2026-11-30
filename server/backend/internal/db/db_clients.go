@@ -6,6 +6,12 @@ import (
 	"styx/internal/packager"
 )
 
+func (db *DB) DeleteClient(clientID int32) error {
+	q := `DELETE FROM clients WHERE ClientID = ?`
+	_, err := db.conn.Exec(q, clientID)
+	return err
+}
+
 func (db *DB) ClientExists(clientID int32) (bool, error) {
 	var exists bool
 	err := db.conn.QueryRow(`SELECT EXISTS(SELECT 1 FROM clients WHERE ClientID = ?)`, clientID).Scan(&exists)
@@ -88,7 +94,6 @@ func (db *DB) InsertAgent(info packager.AgentRegister, campaignID string) (Clien
 	return cleanClient(client), nil
 }
 
-
 // `CREATE TABLE IF NOT EXISTS clients(
 // 		id           INTEGER PRIMARY KEY AUTOINCREMENT,
 // 		ClientName   TEXT NOT NULL,
@@ -106,7 +111,6 @@ func (db *DB) InsertAgent(info packager.AgentRegister, campaignID string) (Clien
 // 		FOREIGN KEY(CampaignUUID) REFERENCES campaigns(uuid) ON DELETE CASCADE
 // 	);`,
 
-
 type ClientInfo struct {
 	ClientName string `json:"client_name"`
 	Username   string `json:"username"`
@@ -115,9 +119,9 @@ type ClientInfo struct {
 	Country    string `json:"country"`
 	Arch       string `json:"arch"`
 
-	Pid        int `json:"pid"`
-	PPid       int `json:"ppid"`
-	IsAdmin    int `json:"is_admin"`
+	Pid     int `json:"pid"`
+	PPid    int `json:"ppid"`
+	IsAdmin int `json:"is_admin"`
 }
 
 func (db *DB) GetClientInfo(id int32) (ClientInfo, error) {
