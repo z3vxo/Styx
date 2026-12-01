@@ -1,6 +1,9 @@
 package server
 
 import (
+	"fmt"
+	"net/http"
+	"styx-backend/internal/auth"
 	"styx-backend/internal/db"
 	"styx-backend/internal/service"
 
@@ -11,18 +14,25 @@ type Server struct {
 	internal *service.Service
 }
 
-func New() *Server {
-	db := db.New()
-	s := service.New(db)
-	return &Server{internal: s}
+func New() (*Server, error) {
+	db, err := db.New()
+	if err != nil {
+		return nil, err
+	}
+
+	a := auth.New()
+
+	s := service.New(db, a)
+	return &Server{internal: s}, nil
 }
 
 func (s *Server) Run() error {
 	r := chi.NewRouter()
 
-	r.Route("/api", func(r chi.Router) {
-		r.Post("/register", s.HandleRegister)
+	r.Route("/rest", func(r chi.Router) {
+		r.Post("/user/register", s.HandleRegister)
 	})
 
-	return nil
+	fmt.Println("[*] Listening on 0.0.0.0:8081")
+	return http.ListenAndServe("0.0.0.0:8081", r)
 }

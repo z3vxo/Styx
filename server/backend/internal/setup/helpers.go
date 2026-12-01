@@ -84,6 +84,7 @@ type RegisterReq struct {
 	LicenseId string `json:"license_id"`
 	ProductID string `json:"product_id"`
 	SerialId  string `json:"serial_id"`
+	MetaHash  string `json:"meta_hash"`
 	Salt      string `json:"salt"`
 }
 
@@ -117,6 +118,7 @@ func RegisterToServer(domain string, info db.LicenseInfo) (string, error) {
 		ProductID: info.ProductID,
 		LicenseId: info.LicenseID,
 		SerialId:  info.SerialID,
+		MetaHash:  info.MetaHash,
 		Salt:      info.Salt,
 	}
 

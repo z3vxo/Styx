@@ -14,13 +14,13 @@ func (s *Server) HandleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id, err := s.internal.Register(req)
+	id, token, err := s.internal.Register(req)
 	if err != nil {
-		utils.SendJSONError(w, http.StatusInternalServerError, "failed registering user")
+		utils.SendJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 
 	w.WriteHeader(http.StatusOK)
-	json.MarshalWrite(w, map[string]string{"account_id": id})
+	json.MarshalWrite(w, map[string]string{"account_id": id, "token": token})
 
 }

@@ -23,7 +23,7 @@ func Run() error {
 	}
 
 	for _, dir := range dirs {
-		if err := os.Mkdir(filepath.Join(base, dir), 0755); err != nil {
+		if err := os.MkdirAll(filepath.Join(base, dir), 0755); err != nil {
 			return err
 		}
 	}
