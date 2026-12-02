@@ -31,6 +31,9 @@ func (s *Server) Run() error {
 
 	r.Route("/rest", func(r chi.Router) {
 		r.Post("/user/register", s.HandleRegister)
+
+		r.Post("/admin/login", s.HandleLogin)
+		r.Post("/admin/user/create", s.HandleCreateUser)
 	})
 
 	fmt.Println("[*] Listening on 0.0.0.0:8081")

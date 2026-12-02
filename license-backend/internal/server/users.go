@@ -24,3 +24,20 @@ func (s *Server) HandleRegister(w http.ResponseWriter, r *http.Request) {
 	json.MarshalWrite(w, map[string]string{"account_id": id, "token": token})
 
 }
+
+func (s *Server) HandleLogin(w http.ResponseWriter, r *http.Request) {
+	var req service.LoginReq
+	if err := json.UnmarshalRead(r.Body, &req); err != nil {
+		utils.SendJSONError(w, http.StatusInternalServerError, "failed decoding json")
+		return
+	}
+
+	token, err := s.internal.Login(req)
+	if err != nil {
+		utils.SendJSONError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+	json.MarshalWrite(w, map[string]string{"token": token})
+}

@@ -43,29 +43,38 @@ func (s *Service) Register(info RegisterReq) (string, string, error) {
 		return "", "", err
 	}
 
-	IsValidLicense, LicenseExpireData, err := s.db.VerifyLicense(info.User)
-	if !IsValidLicense {
-		return "", "", fmt.Errorf("invalid license")
+	LicenseExpireData, err := s.db.VerifyLicense(info.User)
+	if err != nil {
+		return "", "", err
+	}
+
+	machine := db.MachineInfo{
+		MachineID: info.MachineId,
+		LicenseID: info.LicenseId,
+		ProductID: info.ProductID,
+		SerialID:  info.SerialId,
+		MetaHash:  info.MetaHash,
+		Salt:      info.Salt,
 	}
 
 	if !IsRegistered {
-		user_uuid, err := s.db.RegisterUserInsertFingerPrint(info.User, info.MachineId, info.LicenseId, info.ProductID, info.SerialId, info.MetaHash, info.Salt)
+		user_uuid, err := s.db.RegisterUserInsertFingerPrint(info.User, machine)
 		if err != nil {
 			return "", "", err
 		}
-		token, err := s.auth.GenerateToken(info.User, info.MachineId, info.LicenseId, info.ProductID, info.SerialId, info.Salt, info.MetaHash, LicenseExpireData)
+		token, err := s.auth.GenerateUserToken(info.User, info.MachineId, info.LicenseId, info.ProductID, info.SerialId, info.Salt, info.MetaHash, LicenseExpireData)
 		if err != nil {
 			return "", "", fmt.Errorf("failed generating token")
 		}
 		return user_uuid, token, nil
 	}
 
-	user_uuid, err := s.db.RegisterNewMachine(info.User, info.MachineId, info.LicenseId, info.ProductID, info.SerialId, info.MetaHash, info.Salt)
+	user_uuid, err := s.db.RegisterNewMachine(info.User, machine)
 	if err != nil {
 		return "", "", err
 	}
 
-	token, err := s.auth.GenerateToken(info.User, info.MachineId, info.LicenseId, info.ProductID, info.SerialId, info.Salt, info.MetaHash, LicenseExpireData)
+	token, err := s.auth.GenerateUserToken(user_uuid, info.MachineId, info.LicenseId, info.ProductID, info.SerialId, info.Salt, info.MetaHash, LicenseExpireData)
 	if err != nil {
 		return "", "", fmt.Errorf("failed generating token")
 	}
