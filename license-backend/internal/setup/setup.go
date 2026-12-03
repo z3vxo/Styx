@@ -20,6 +20,9 @@ func Run() error {
 	dirs := []string{
 		"database",
 		"code",
+		"code/objects",
+		"code/cfg",
+		"code/includes",
 	}
 
 	for _, dir := range dirs {

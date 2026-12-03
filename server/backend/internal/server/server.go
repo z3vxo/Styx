@@ -64,6 +64,11 @@ func New() (*Server, error) {
 
 	w := ws.New(a)
 
+	Token, err := db.GetBackendToken()
+	if err != nil {
+		return nil, err
+	}
+
 	return &Server{
 		DB:          db,
 		modules:     m,
@@ -76,7 +81,7 @@ func New() (*Server, error) {
 		TasksAPI:    tasks.New(db, a, m),
 		WSHandler:   w,
 		AgentSrv:    agentsrv.New(db, m, w, p, codes),
-		BuildAPI:    builder.New(db, a, c.BackendHost, c.BackendPort),
+		BuildAPI:    builder.New(db, a, c.BackendHost, Token, c.BackendPort),
 	}, nil
 }
 

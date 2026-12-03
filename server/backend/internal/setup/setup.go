@@ -16,7 +16,7 @@ import (
 	"styx/internal/modules"
 )
 
-func Run() (*sql.DB, error) {
+func Run(domain string) (*sql.DB, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return nil, err
@@ -112,7 +112,7 @@ func Run() (*sql.DB, error) {
 			return nil, err
 		}
 	}
-	if err := WriteBaseConfig(baseDir, uid, gid); err != nil {
+	if err := WriteBaseConfig(baseDir, uid, gid, domain); err != nil {
 		conn.Close()
 		return nil, fmt.Errorf("write base config: %w", err)
 	}
@@ -151,25 +151,22 @@ func Register(username, password, domain string, conn *sql.DB) error {
 		return err
 	}
 
-	userID, err := RegisterToServer(backend, data)
+	userID, Token, err := RegisterToServer(backend, data)
 	if err != nil {
 		return fmt.Errorf("register with server: %w", err)
 	}
 	fmt.Printf("[*] Registered user %s\n", userID)
 
-	if err := db.InsertUser(user, pass, userID, conn); err != nil {
+	if err := db.InsertUser(user, pass, userID, Token, conn); err != nil {
 		return err
 	}
 
-	if err := db.InsertLicenseData(data, conn); err != nil {
-		return err
-	}
 	conn.Close()
 
 	return nil
 }
 
-func WriteBaseConfig(baseDir string, uid, gid int) error {
+func WriteBaseConfig(baseDir string, uid, gid int, domain string) error {
 	path := filepath.Join(baseDir, "config.json")
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if errors.Is(err, os.ErrExist) {
@@ -225,7 +222,7 @@ func WriteBaseConfig(baseDir string, uid, gid int) error {
 		RefreshTTL:       "168h",
 		TLSCertPath:      "",
 		TLSKeyPath:       "",
-		BackendHost:      "",
+		BackendHost:      domain,
 		BackendPort:      0,
 	}
 	encoder := json.NewEncoder(f)

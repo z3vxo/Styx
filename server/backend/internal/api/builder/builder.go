@@ -2,7 +2,6 @@ package builder
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	authmgr "styx/internal/auth"
 	"styx/internal/db"
@@ -16,8 +15,8 @@ type API struct {
 	BuilderInt *Builder
 }
 
-func New(database *db.DB, authService *authmgr.Auth, backendHost string, backendPort int) *API {
-	return &API{db: database, auth: authService, BuilderInt: NewBuilder(backendHost, backendPort)}
+func New(database *db.DB, authService *authmgr.Auth, backendHost, backendToken string, backendPort int) *API {
+	return &API{db: database, auth: authService, BuilderInt: NewBuilder(backendHost, backendToken, backendPort)}
 }
 
 func (a *API) Routes() chi.Router {
@@ -29,11 +28,13 @@ func (a *API) Routes() chi.Router {
 }
 
 type BuildReq struct {
-	CampaingID string `json:"campaign_id"`
-	FileType   string `json:"file_type"`
-	FileName   string `json:"file_name"`
-	Domain     string `json:"domain"`
-	Port       int    `json:"port"` 
+	CampaingID string   `json:"campaign_id"`
+	OutputType int      `json:"output_type"`
+	OutputName string   `json:"output_name"`
+	Domain     string   `json:"domain"`
+	Port       int      `json:"port"`
+	IsHttps    int      `json:"is_https"`
+	Paths      []string `json:"http_paths"`
 }
 
 func (a *API) Build(w http.ResponseWriter, r *http.Request) {
@@ -56,10 +57,19 @@ func (a *API) Build(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]string{"error": "No http paths found for given campaingID"})
 		return
 	}
+	req.Paths = paths
 
-	fmt.Printf("%s\n", a.BuilderInt.BackendURL)
-	fmt.Printf("%d\n", a.BuilderInt.BackendPort)
+	content, filename, err := a.BuilderInt.SendBuildRequest(req)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]string{"error": "failed building"})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	w.Header().Set("Content-Disposition", "attachment; filename="+filename)
 	w.WriteHeader(http.StatusOK)
+	w.Write(content)
 
 }
 

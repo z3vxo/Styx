@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json/v2"
+	"fmt"
 	"net/http"
 	"styx-backend/internal/service"
 	"styx-backend/internal/utils"
@@ -10,12 +11,14 @@ import (
 func (s *Server) HandleRegister(w http.ResponseWriter, r *http.Request) {
 	var req service.RegisterReq
 	if err := json.UnmarshalRead(r.Body, &req); err != nil {
+		fmt.Println(err.Error())
 		utils.SendJSONError(w, http.StatusInternalServerError, "failed decoding json")
 		return
 	}
 
 	id, token, err := s.internal.Register(req)
 	if err != nil {
+		fmt.Println(err.Error())
 		utils.SendJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}

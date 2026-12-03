@@ -31,6 +31,7 @@ func (s *Server) Run() error {
 
 	r.Route("/rest", func(r chi.Router) {
 		r.Post("/user/register", s.HandleRegister)
+		r.Post("/user/builder/generate", s.HandleBuilder)
 
 		r.Post("/admin/login", s.HandleLogin)
 		r.Post("/admin/user/create", s.HandleCreateUser)

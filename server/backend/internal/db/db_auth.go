@@ -42,3 +42,16 @@ func (db *DB) VerifyAuth(user, pass string) error {
 	}
 	return nil
 }
+
+func (db *DB) GetBackendToken() (string, error) {
+	q := `SELECT Token FROM users`
+	var t string
+	err := db.conn.QueryRow(q).Scan(&t)
+	if err != nil {
+		return "", err
+	}
+	if t == "" {
+		return "", fmt.Errorf("token is empty")
+	}
+	return t, nil
+}
