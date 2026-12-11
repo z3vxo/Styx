@@ -80,6 +80,14 @@ var migrations = []string{
 		FOREIGN KEY(CampaignUUID) REFERENCES campaigns(uuid) ON DELETE CASCADE
 	);`,
 	tasksSchema,
+	`CREATE TABLE IF NOT EXISTS builds(
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		CampaignUUID TEXT NOT NULL,
+		FileName TEXT,
+		FileSize INTEGER,
+		BuildDate DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		FOREIGN KEY(CampaignUUID) REFERENCES campaigns(uuid) ON DELETE CASCADE
+	);`,
 }
 
 type DB struct {

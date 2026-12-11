@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"sync"
 	"time"
 )
 
@@ -16,6 +17,7 @@ type Builder struct {
 	BackendURL  string
 	BackendPort int
 	JwtToken    string
+	mu          sync.Mutex
 }
 
 type BuilderError struct {
@@ -26,7 +28,15 @@ func NewBuilder(host, token string, port int) *Builder {
 	return &Builder{BackendURL: host, BackendPort: port, JwtToken: token}
 }
 
+func (b *Builder) UpdateBackend(host string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.BackendURL = host
+}
+
 func (b *Builder) SendBuildRequest(info BuildReq) ([]byte, string, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
 	u, err := url.Parse(b.BackendURL)
 	if err != nil {
 		return nil, "", err

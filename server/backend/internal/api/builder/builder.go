@@ -23,6 +23,7 @@ func (a *API) Routes() chi.Router {
 	r := chi.NewRouter()
 	r.Post("/build", a.Build)
 	r.Get("/list/{campaignID}", a.ListBuilds)
+	r.Post("/settings/backend", a.UpdateBackend)
 
 	return r
 }
@@ -66,6 +67,13 @@ func (a *API) Build(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	size := len(content)
+	if err := a.db.InsertNewBuildInfo(req.CampaingID, filename, size); err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]string{"error": "failed inserting into db"})
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Disposition", "attachment; filename="+filename)
 	w.WriteHeader(http.StatusOK)
@@ -73,6 +81,36 @@ func (a *API) Build(w http.ResponseWriter, r *http.Request) {
 
 }
 
-func (a *API) ListBuilds(w http.ResponseWriter, r *http.Request) {
+type UpdateBackendReq struct {
+	Host string `json:"host"`
+}
 
+func (a *API) UpdateBackend(w http.ResponseWriter, r *http.Request) {
+	var req UpdateBackendReq
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]string{"error": "invalid json body"})
+		return
+	}
+
+	a.BuilderInt.UpdateBackend(req.Host)
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+}
+
+func (a *API) ListBuilds(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "campaignID")
+	if id == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": "missing campaingID"})
+	}
+	builds, err := a.db.ListBuilds(id)
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": "failed listing builds"})
+	}
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(builds)
 }
