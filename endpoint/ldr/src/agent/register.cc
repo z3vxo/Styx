@@ -126,10 +126,9 @@ BOOL Kratos::Register() {
 	PWSTR User       = CollectUser( );
 	PWSTR Hostname   = CollectHostName( );
 	PWSTR Domain     = CollectDomainName( );
-	PWSTR Country    = GetCountry( ); 
+	PWSTR Country    = GetCountry( );
 	BOOL  IsElevated = AmIElevated( );
 
-	printf("Packager: %0xp\n", packager);
 
 	packager->Pack4( MSG_REGISTER );
 	packager->Pack4( AgentID    );

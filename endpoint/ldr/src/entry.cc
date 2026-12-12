@@ -1,7 +1,7 @@
 #include "agent/core.h"
 
 
-void Entry( ) {
+extern "C" void Entry( ) {
 #ifdef DEBUG
 	AllocConsole( );
 #endif
@@ -22,7 +22,6 @@ void Entry( ) {
 
 	kratos = K;
 
-	DEBUG_LOG("[*] Kratos Started");
 
 	if ( ! kratos->Init( ) ) {
 		DEBUG_LOG( "[!] Failed With Kratos->Init" );
@@ -34,11 +33,6 @@ void Entry( ) {
 		DEBUG_LOG("[!] Failed Run");
 		return;
 	}
-	
 
-}
 
-int main( ) {
-	Entry( );
-	return 0;
 }

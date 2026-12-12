@@ -1,0 +1,77 @@
+#include "config/config.h"
+#include "net/net.h"
+
+
+PBYTE GetConfig() {
+	return (PBYTE)<|REPLACE_CFG_HERE|>;
+}
+
+
+INT32 GetConfigSize() {
+	return <|REPLACE_CFG_SIZE_HERE|>;
+}
+
+
+
+/*
+	[Domain len]  4 Bytes
+	[Domain str]  N Bytes
+	[Domain port] 4 Bytes
+	[IsHttps]     4 Bytes
+	[Total Paths] 4 Bytes
+	for each path
+		[Path len]    4 Bytes
+		[Path str]    N Bytes
+	[Sleep time] 4 Bytes
+	[Jitter %]   4 Bytes
+*/
+BOOL ParseConfig( ) {
+	PCHAR Paths[ 5 ] = { 0 };
+	DEBUG_LOG("[*] Parsing config");
+
+	packager->NewUnPacker( GetConfig( ), GetConfigSize( ) );
+
+	auto DomainLen = packager->UnPack4( );
+	PCHAR Domain = ( PCHAR )packager->UnPackBytes( DomainLen );
+	if ( ! Domain ) { return FALSE; }
+	DEBUG_LOG("[*] Parsed Domain");
+
+	auto Port = packager->UnPack4( );
+	auto Https = packager->UnPack4( );
+	auto TotalPaths = packager->UnPack4( );
+	DEBUG_LOG("[*] Parsed Port, https, and total paths");
+
+	if ( TotalPaths < 0 || TotalPaths > 5 ) {
+		if ( Domain ) { kratos->apis.LocalFree( Domain ); }
+		return FALSE;
+	}
+
+	for (INT32 i = 0; i < TotalPaths; i++) {
+		auto pathLen = packager->UnPack4( );
+		PCHAR Path = ( PCHAR )packager->UnPackBytes( pathLen );
+		if ( ! Path ) {
+			for ( INT32 j = 0; j < i; j++ ) { kratos->apis.LocalFree( Paths[ j ] ); }
+			if ( Domain ) { kratos->apis.LocalFree( Domain ); }
+			return FALSE;
+		}
+		Paths[ i ] = Path;
+		DEBUG_LOG("[+] Got path");
+	}
+
+	DEBUG_LOG("[*] Setting config");
+
+	BOOL ok = net->SetHttpConfig( TotalPaths, Domain, Port, Https, Paths );
+
+	for ( INT32 i = 0; i < TotalPaths; i++ ) {
+		if ( Paths[ i ] ) { kratos->apis.LocalFree( Paths[ i ] ); }
+	}
+	if ( Domain ) { kratos->apis.LocalFree( Domain ); }
+
+	if ( ! ok ) {
+		return FALSE;
+	}
+
+	kratos->settings.Sleep  = packager->UnPack4( );
+	kratos->settings.Jitter = packager->UnPack4( );
+	return TRUE;
+}

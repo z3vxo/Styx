@@ -41,7 +41,7 @@ type BuildReq struct {
 func (a *API) Build(w http.ResponseWriter, r *http.Request) {
 	var req BuildReq
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]string{"error": "failed decoding json"})
 		return
 	}
@@ -54,7 +54,7 @@ func (a *API) Build(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if len(paths) == 0 {
-		w.WriteHeader(http.StatusInternalServerError)
+		w.WriteHeader(http.StatusNotFound)
 		json.NewEncoder(w).Encode(map[string]string{"error": "No http paths found for given campaingID"})
 		return
 	}

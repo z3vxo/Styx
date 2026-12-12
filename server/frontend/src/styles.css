@@ -197,3 +197,10 @@ footer { padding: 24px 40px; display: flex; justify-content: space-between; gap:
 .upload-dialog .dialog-actions { margin-top: 24px; }
 .upload-dialog .upload-confirm { border-color: var(--accent); background: var(--accent); color: var(--ground); font-weight: 600; }
 .upload-dialog .upload-confirm:hover:not(:disabled) { background: var(--accent-hover); }
+.builder-field-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 16px; }
+.builder-field-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.builds-table th:nth-child(2), .builds-table td:nth-child(2) { width: 140px; text-align: right; font-variant-numeric: tabular-nums; }
+.builds-table th:nth-child(3), .builds-table td:nth-child(3) { width: 280px; }
+@media (max-width: 640px) {
+  .builder-field-row, .builder-field-grid { grid-template-columns: minmax(0, 1fr); }
+}

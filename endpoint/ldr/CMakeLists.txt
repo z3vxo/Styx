@@ -18,6 +18,13 @@ target_include_directories(Kratos PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/includes"
 
 # Define DEBUG for every source of the target in Debug builds.
 target_compile_definitions(Kratos PRIVATE $<$<CONFIG:Debug>:DEBUG>)
-target_compile_options(Kratos PRIVATE -w)
+target_compile_options(Kratos PRIVATE -w -fno-exceptions -fno-rtti -fno-threadsafe-statics)
 
-target_link_options(Kratos PRIVATE -static -static-libgcc -static-libstdc++)
+# CRT-free: the PE entry point is Entry() (entry.cc), so no CRT startup/init.
+target_link_options(Kratos PRIVATE
+    -nostdlib
+    -static
+    -Wl,--entry=Entry
+    -Wl,--subsystem,console
+)
+target_link_libraries(Kratos PRIVATE kernel32 gcc)

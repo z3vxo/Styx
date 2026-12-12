@@ -25,7 +25,6 @@ func New(db *db.DB, modules *modules.Registry, w *ws.WS, p *parsers.Parser, code
 	return &Agent{db: db, modules: modules, Ws: w, Parser: p, Codes: codes}
 }
 
-// NewAgent is the payload broadcast to dashboard tabs when an agent registers.
 type NewAgent struct {
 	CampaignID string `json:"campaign_id"`
 	Name       string `json:"name"`
@@ -36,6 +35,10 @@ type NewAgent struct {
 	Country    string `json:"country"`
 	IsAdmin    bool   `json:"is_admin"`
 	CreatedAt  string `json:"created_at"`
+}
+
+type AgentCheckin struct {
+	AgentID int32 `json:"agent_id"`
 }
 
 /*
@@ -88,6 +91,8 @@ func (agent *Agent) HandleAgentSrv(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
+
+	agent.Ws.SendWsMessage(AgentCheckin{AgentID: AgentID}, ws.AgentCheckin)
 
 	fmt.Println("[+] Agent POSTed")
 	switch MessageID {

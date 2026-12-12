@@ -141,6 +141,9 @@ func compileExe(path, outputName string) ([]byte, error) {
 		"-std=gnu++20",
 		"-w",
 		"-DDEBUG",
+		"-fno-exceptions",
+		"-fno-rtti",
+		"-fno-threadsafe-statics",
 		"-I", includesPath,
 		"-c", cfgPath,
 		"-o", cfgOutputPath,
@@ -157,12 +160,14 @@ func compileExe(path, outputName string) ([]byte, error) {
 
 	exePath := filepath.Join(path, outputName+".exe")
 	linkArgs := []string{
+		"-nostdlib",
 		"-static",
-		"-static-libgcc",
-		"-static-libstdc++",
+		"-Wl,--entry=Entry",
+		"-Wl,--subsystem,console",
 		"-o", exePath,
 	}
 	linkArgs = append(linkArgs, objects...)
+	linkArgs = append(linkArgs, "-lkernel32", "-lgcc")
 
 	if out, err := exec.Command("x86_64-w64-mingw32-g++", linkArgs...).CombinedOutput(); err != nil {
 		return nil, fmt.Errorf("failed linking exe: %w: %s", err, out)

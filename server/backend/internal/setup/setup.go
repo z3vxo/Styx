@@ -1,7 +1,6 @@
 package setup
 
 import (
-	"bytes"
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
@@ -13,7 +12,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"styx/internal/db"
-	"styx/internal/modules"
 )
 
 func Run(domain string) (*sql.DB, error) {
@@ -63,6 +61,7 @@ func Run(domain string) (*sql.DB, error) {
 		"modules/pe-loader",
 		"modules/enum",
 		"modules/enum/env",
+		"modules/enum/whoami",
 	}
 
 	for _, entry := range dirs {
@@ -72,25 +71,6 @@ func Run(domain string) (*sql.DB, error) {
 		}
 		if os.Geteuid() == 0 {
 			if err := os.Chown(dir, uid, gid); err != nil {
-				return nil, err
-			}
-		}
-	}
-
-	modulesPath := filepath.Join(baseDir, "modules", "modules.json")
-	if _, err := os.Stat(modulesPath); errors.Is(err, os.ErrNotExist) {
-		var data bytes.Buffer
-		encoder := json.NewEncoder(&data)
-		encoder.SetEscapeHTML(false)
-		encoder.SetIndent("", "  ")
-		if err := encoder.Encode(modules.Default().Modules); err != nil {
-			return nil, err
-		}
-		if err := os.WriteFile(modulesPath, data.Bytes(), 0644); err != nil {
-			return nil, err
-		}
-		if os.Geteuid() == 0 {
-			if err := os.Chown(modulesPath, uid, gid); err != nil {
 				return nil, err
 			}
 		}

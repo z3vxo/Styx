@@ -3,6 +3,7 @@ import { Logo } from './Logo.jsx';
 import { CampaignProvider, useCampaign } from './CampaignContext.jsx';
 import { AgentSocketProvider, useAgentSocket } from './AgentSocketContext.jsx';
 import { FilesView } from './FilesView.jsx';
+import { BuilderView } from './BuilderView.jsx';
 import { split } from 'shlex';
 import { authFetch } from './authFetch.js';
 import { hasFlag } from 'country-flag-icons';
@@ -491,11 +492,12 @@ export function Dashboard() {
             <button className="nav-item" type="button" onClick={() => setView('dashboard')} aria-current={view === 'dashboard' ? 'page' : undefined}>Dashboard</button>
             <button className="nav-item" type="button" onClick={() => setView('campaigns')} aria-current={view === 'campaigns' ? 'page' : undefined}>Campaigns</button>
             <button className="nav-item" type="button" onClick={() => setView('files')} aria-current={view === 'files' ? 'page' : undefined}>Files</button>
-            {['Builder', 'Settings'].map(name => <button className="nav-item" key={name} disabled title={`${name} is coming soon`}>{name}</button>)}
+            <button className="nav-item" type="button" onClick={() => setView('builder')} aria-current={view === 'builder' ? 'page' : undefined}>Builder</button>
+            <button className="nav-item" type="button" disabled title="Settings is coming soon">Settings</button>
           </nav>
           <CampaignPicker />
         </header>
-        {view === 'dashboard' ? <DashboardWorkspace /> : view === 'campaigns' ? <CampaignsView /> : <FilesView />}
+        {view === 'dashboard' ? <DashboardWorkspace /> : view === 'campaigns' ? <CampaignsView /> : view === 'files' ? <FilesView /> : <BuilderView />}
       </div>
     </AgentSocketProvider>
   </CampaignProvider>;

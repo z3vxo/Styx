@@ -12,11 +12,11 @@
 
 
 #ifdef DEBUG
-#define DEBUG_LOG(msg, ...)  printf(msg "\n", ##__VA_ARGS__)
-#define DEBUG_LOGW(msg, ...)  wprintf(msg L"\n", ##__VA_ARGS__)
+#define DEBUG_LOG(msg, ...)  kratos->apis.printf(msg "\n", ##__VA_ARGS__)
+//#define DEBUG_LOGW(msg, ...)  wprintf(msg L"\n", ##__VA_ARGS__)
 #else
-#define DEBUG_LOG(msg, ...)  
-#define DEBUG_LOGW(msg, ...) 
+#define DEBUG_LOG(msg, ...)
+//#define DEBUG_LOGW(msg, ...)
 #endif
 
 
@@ -28,7 +28,7 @@
 #define MSG_REGISTER 0x2
 #define MSG_OUTPUT   0x3
 
-// Post response 
+// Post response
 #define RESP_NO_TASKS 0xa1
 
 
@@ -85,7 +85,9 @@ private:
 
 public:
 	struct Apis {
-
+#ifdef DEBUG
+        DECL(printf);
+#endif
 		// advapi
 		DECL(GetUserNameW);
 		DECL(GetComputerNameExW);
